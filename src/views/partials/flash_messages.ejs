@@ -1,0 +1,23 @@
+<% if (locals.message !== undefined) { %>
+    <% const flashes = locals.message %>
+    <% if(flashes){ %>
+        <div class="flash-container my-3">
+            <% Object.keys(flashes).forEach(category => { %>
+                <div class="alert alert-<%= category %> alert-dismissible fade show" role="alert">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <% if (flashes[category] instanceof Array){ %>
+                        <% flashes[category].forEach(msg => { %>
+                            <% if (msg instanceof Object){ %>
+                                <%= msg.msg %>
+                            <% } else { %>
+                                <%= msg %>
+                            <% } %>
+                        <% }) %>
+                    <% } else { %>
+                        <%= flashes[category] %>
+                    <% } %>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+<% } %>

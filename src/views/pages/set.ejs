@@ -1,0 +1,197 @@
+<div class="user-body w-100">
+    <div class="container-fluid mb-5">
+        <div class="row py-2">
+            <div class="col-12">
+                <div class="d-flex align-items-center flex-column gap-3">
+                    <div class="avatar-box rounded-circle border-primary border-2 justify-content-center align-items-center overflow-hidden position-relative">
+                        <img src="/images/<%= user?.avatar %>" alt="<%= user?.first_name %>"
+                             width="auto" height="100px"/>
+                        <div class="position-absolute d-flex align-items-center justify-content-center bottom-center bg-light opacity-75">
+                            <span class="material-icons text-dark">backup</span>
+                        </div>
+                    </div>
+
+                    <form action="/me/set/avatar" method="post" enctype="multipart/form-data">
+                        <div class="visually-hidden">
+                            <input type="file" name="avatar" id="avatar" accept="image/*">
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="row py-5 bg-light text-dark">
+            <!-- user form -->
+            <form action="/me/set" method="post" name="profileSet"
+                  class="transparent-form">
+                <label>
+                    <span>First name</span>
+                    <input type="text" placeholder="your given name" name="first_name" value="<%= user?.first_name %>">
+                </label>
+                <label>
+                    <span>Last name</span>
+                    <input type="text" placeholder="your family name" name="last_name" value="<%= user?.last_name %>">
+                </label>
+                <label>
+                    <span>Date of birth</span>
+                    <input type="text" class="datepicker flatpickr" aria-label="Birth date"
+                           data-format="MM/dd/yyyy hh:mm:ss" data-enable-time="true"
+                           name="birth_date" value="<%= user?.birth_date %>" data-input>
+                    <small>Only responsible adults can use all features</small>
+                </label>
+                <label>
+                    <span>Phone number</span>
+                    <input type="tel" placeholder="+[country code][number]" name="phone_number"
+                           value="<%= user?.phone_number %>">
+                </label>
+                <label>
+                    <span>Email</span>
+                    <input type="email" placeholder="your@address.com" name="email" value="<%= user?.email %>">
+                </label>
+                <label>
+                    <span>Country</span>
+                    <select name="country" id="country" class="select2 form-control form-select-lg mb-3"
+                            data-placeholder="Select your country of residence"
+                            aria-label="Country of residence" data-minimum-input-length="0"
+                            data-ajax--data-type="json" data-page-limit="40"
+                            data-children="<%= JSON.stringify(["region"]) %>"
+                            data-ajax--url="/select/countries" data-ajax--cache="false">
+                        <% if (user?.city?.region?.country) { %>
+                            <option value="<%= user?.city?.region?.country?.id %>"
+                                    selected><%= user?.city?.region?.country?.name %></option>
+                        <% } %>
+                    </select>
+                </label>
+                <label>
+                    <span>Region/state</span>
+                    <select name="region" id="region" class="select2 form-control form-select-lg mb-3"
+                            data-children="<%= JSON.stringify(["city"]) %>"
+                            aria-label="Region/state" data-placeholder="Select a region/state" data-page-limit="40"
+                            data-ajax--data-type="json" data-ajax--url="/select/regions" data-ajax--cache="false">
+                        <% if (user?.city?.region) { %>
+                            <option value="<%= user?.city?.region?.id %>"
+                                    selected><%= user?.city?.region?.name %></option>
+                        <% } %>
+                    </select>
+                </label>
+                <label>
+                    <span>City</span>
+                    <select name="city" id="city"
+                            class="select2 form-control form-select-lg mb-3 city-<%= user.city?.id %>"
+                            aria-label="Region/state" data-placeholder="Select your city" data-page-limit="40"
+                            data-ajax--data-type="json" data-ajax--url="/select/cities" data-ajax--cache="false">
+                        <% if (user?.city instanceof Object) { %>
+                            <option value="<%= user.city.id %>" selected><%= user.city?.name %></option>
+                        <% } %>
+                    </select>
+                </label>
+                <label>
+                    <span>My current hiking level</span>
+                    <select name="hiking_level" id="hiking_level" class="select2 form-control form-select-lg mb-3"
+                            aria-label="My hiking level" data-placeholder="Select your hiking level">
+                        <option value="beginner" <% if (user?.hiking_level === 'beginner') { %>selected
+                                <% } %>
+                        >Beginner
+                        </option>
+                        <option value="intermediate" <% if (user?.hiking_level === 'intermediate') { %>selected
+                                <% } %>
+                        >Intermediate
+                        </option>
+                        <option value="expert" <% if (user?.hiking_level === 'expert') { %>selected
+                                <% } %>
+                        >Expert
+                        </option>
+                    </select>
+                </label>
+                <label>
+                    <span>Favorite countries to hike in</span>
+                    <select name="favorite_countries[]" id="favorite_countries"
+                            class="select2 form-control form-select-lg mb-3"
+                            data-placeholder="Select one or many" multiple="multiple"
+                            aria-label="Favorite countries" data-minimum-input-length="0"
+                            data-ajax--data-type="json" data-page-limit="40"
+                            data-ajax--url="/select/countries" data-ajax--cache="false">
+                        <% if(user?.favorite_countries){ %>
+                            <% user.favorite_countries.forEach(function(fc){ %>
+                                <option value="<%= fc.id %>" selected><%= fc.name %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </label>
+                <label>
+                    <span>Favorite ranges to hike in</span>
+                    <select name="favorite_ranges[]" id="favorite_ranges"
+                            class="select2 form-control form-select-lg mb-3"
+                            data-placeholder="Select one or many" multiple="multiple"
+                            aria-label="Favorite ranges" data-minimum-input-length="0"
+                            data-ajax--data-type="json" data-page-limit="40"
+                            data-ajax--url="/select/ranges" data-ajax--cache="false">
+                        <% if(user?.favorite_ranges){ %>
+                            <% user.favorite_ranges.forEach(function(fc){ %>
+                                <option value="<%= fc.id %>" selected><%= fc.name %></option>
+                            <% }) %>
+                        <% } %>
+                    </select>
+                </label>
+                <%- include('../partials/flash_messages'); %>
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill flex-grow-1">Update</button>
+            </form>
+        </div>
+    </div>
+</div>
+<%- contentFor('headCss') %>
+<link href="/flatpickr/flatpickr.css" type="text/css" rel="stylesheet">
+<link href="/css/select2.css" type="text/css" rel="stylesheet">
+<%- contentFor('headJs') %>
+<script src="/flatpickr/flatpickr.js"></script>
+<script src="/js/select2.js"></script>
+<%- contentFor('footerJs') %>
+<script>
+  const flatOptions = {
+    enableTime: false,
+    allowInput: true,
+    disableMobile: true,
+    dateFormat: "m/d/Y",
+  }
+    $(document).ready(function () {
+        $('.avatar-box').click(function () {
+            $('input#avatar').trigger('click')
+        })
+        $('input#avatar').change(function (){
+            $(this).closest('form').submit()
+        })
+        $('input.flatpickr').flatpickr(flatOptions);
+
+        $('select.select2').each(function () {
+            let s2 = $(this)
+            s2.select2().on('change', function () {
+                console.log(s2.attr('id') + ' select2 updated')
+            })
+
+            s2.on('select2:select', function () {
+                let s2 = $(this),
+                    children = s2.data('children')
+
+                if (children) {
+                    children.forEach(el => {
+                        /* define child's elements to update elements with its parent id filter */
+                        let chO = $("#" + el), url = chO.data('ajax--url')
+                        /* check the child's url structure  */
+                        let urlParts = url.split('/')
+                        /* if select ajax url has more than 3 items between slashes then we need to remove priorly used parent id */
+                        if (urlParts.length > 3) {
+                            urlParts.pop()
+                            url = urlParts.join('/')
+                        }
+                        /* add selected parent id */
+                        url += "/" + s2.val()
+                        chO.data('ajax--url', url)
+                        /* reset child's value, then run select2 again considering the new url */
+                        chO.val("")
+                        chO.select2()
+                    })
+                }
+            }).trigger('change')
+        })
+    })
+
+</script>

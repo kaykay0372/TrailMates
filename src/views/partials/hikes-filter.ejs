@@ -1,0 +1,337 @@
+<div id="hikeFilters" class="collapse">
+    <div class="position-absolute start-0 top-0 w-100 min-vh-100 bg-light text-dark shadow-lg p-4 mb-5">
+        <div class="d-flex justify-content-between flex-column gap-3">
+            <div class="filter-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="text-dark mb-0">Filter hikes</h5>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#hikeFilters"
+                            aria-controls="hikeFilters" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="material-icons text-dark">cancel</span>
+                    </button>
+                </div>
+            </div>
+            <div class="filters-box py-2 mb-5">
+                <form name="filtersFrm" action="/" method="post">
+                    <div class="form-row align-items-center">
+                        <div class="form-group d-flex flex-column shadow-lg gap-1 mb-4 p-3 border-radius-reg">
+                            <label for="durationFilter">Duration [hours]</label>
+                            <%
+                            let durationValues = [4, 20]
+                            if (query.durationFilter) {
+                                durationValues = query.durationFilter.split(',').map(i => parseInt(i))
+                            }
+                            %>
+                            <!-- Double range slider (flat design)  -->
+                            <div class="slider-wrapper slider-primary">
+                                <div class="mt-2 d-flex flex-row justify-content-between">
+                                    <p id="minDuration" class="min-value mb-0"><%= durationValues[0] %>h</p>
+                                    <p id="maxDuration" class="max-value mb-0"><%= durationValues[1] %>h</p>
+                                </div>
+                                <input class="input-range flex-grow-1" type="text" id="durationFilter"
+                                       name="durationFilter"
+                                       data-slider-step="1" data-slider-value="<%= JSON.stringify(durationValues) %>"
+                                       data-provide="slider"
+                                       data-slider-min="0" data-slider-max="100" data-slider-range="true"
+                                       data-slider-tooltip="hide" data-slider-unit="h"/>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="distanceFilter">Distance [km]</label>
+
+                            <%
+                            let distanceValues = [8, 48]
+                            if (query.distanceFilter) {
+                                distanceValues = query.distanceFilter.split(',').map(i => parseInt(i))
+                            }
+                            %>
+                            <div class="slider-wrapper slider-primary">
+                                <div class="mt-2 d-flex flex-row justify-content-between">
+                                    <p id="minDistance" class="min-value mb-0"><%= distanceValues[0] %>km</p>
+                                    <p id="maxDistance" class="max-value mb-0"><%= distanceValues[1] %>km</p>
+                                </div>
+                                <input class="input-range flex-grow-1" type="text" id="distanceFilter"
+                                       name="distanceFilter"
+                                       data-slider-step="5" data-slider-value="<%= JSON.stringify(distanceValues) %>"
+                                       data-provide="slider"
+                                       data-slider-min="0" data-slider-max="100" data-slider-range="true"
+                                       data-slider-tooltip="hide" data-slider-unit="km"/>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="elevationFilter">Elevation [m]</label>
+                            <%
+                            let elevationeValues = [400, 1800]
+                            if (query.elevationFilter) {
+                                elevationeValues = query.elevationFilter.split(',').map(i => parseInt(i))
+                            }
+                            %>
+                            <div class="slider-wrapper slider-primary">
+                                <div class="mt-2 d-flex flex-row justify-content-between">
+                                    <p id="minElevation" class="min-value mb-0"><%= elevationeValues[0] %>m</p>
+                                    <p id="maxElevation" class="max-value mb-0"><%= elevationeValues[1] %>m</p>
+                                </div>
+                                <input class="input-range flex-grow-1" type="text" id="elevationFilter"
+                                       name="elevationFilter"
+                                       data-slider-step="5" data-slider-value="<%= JSON.stringify(elevationeValues) %>"
+                                       data-provide="slider"
+                                       data-slider-min="0" data-slider-max="6000" data-slider-range="true"
+                                       data-slider-tooltip="hide" data-slider-unit="m"/>
+                                <small id="durationHelp" class="text-muted">
+                                    cumulated positive altitude
+                                </small>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="levelSlider">Level</label>
+                            <div class="checkbox-wrapper">
+                                <% if(hikeLevels instanceof Array) { %>
+                                    <% hikeLevels.forEach(function (level, index){
+                                        /* check if hike's level is included in the user's filters */
+                                        let checked  = !(query.hikeLevel instanceof Array && !(query.hikeLevel).includes(level));
+                                    %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="hikeLevel_<%= level %>"
+                                               name="hikeLevel"
+                                               value="<%= level %>"
+                                               <% if (checked) { %>checked
+                                                <% } %>
+                                        >
+                                        <label class="form-check-label"
+                                               for="hikeLevel_<%= level %>"><%= level %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="levelSlider">Type</label>
+                            <div class="checkbox-wrapper">
+                                <% let filteredTypes = query.hikeType %>
+                                <% if(hikeTypes.length > 0) { %>
+                                    <% hikeTypes.forEach(function (type){
+                                        let checked
+                                        if (filteredTypes instanceof Array) {
+                                            checked = filteredTypes.find(value => parseInt(value) === type.id)
+                                        } else if (filteredTypes === type.id) checked = true
+                                        else checked = true
+                                    %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="hikeType_<%= type.id %>"
+                                               name="hikeType"
+                                               value="<%= type.id %>"
+                                        <% if(checked) { %> checked
+                                                <% } %>
+                                        >
+                                        <label class="form-check-label"
+                                               for="hikeType_<%= type.id %>"><%= type.name %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                        <!-- rating filter implies completed hikes, which should be after MVP launch
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="ratingSlider">Rating</label>
+                            <div class="slider-wrapper slider-primary">
+                                <div class="mt-2 d-flex flex-row justify-content-between">
+                                    <p id="minRating" class="min-value mb-0">3</p>
+                                    <p id="maxRating" class="max-value mb-0">5</p>
+                                </div>
+                                <input class="input-range flex-grow-1" type="text" id="ratingSlider"
+                                       name="ratingSlider"
+                                       data-slider-step="0.5" data-slider-value="[3,5]" data-provide="slider"
+                                       data-slider-min="0" data-slider-max="5" data-slider-range="true"
+                                       data-slider-tooltip="hide" data-slider-unit=""/>
+                                <small id="ratingHelp" class="text-muted">
+                                    completed hikes average
+                                </small>
+                            </div>
+                        </div>-->
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="continentsFilter">Continents</label>
+                            <div class="checkbox-wrapper">
+                                <% let filteredContinents = query.continentsFilter %>
+                                <% if(continents.length > 0) { %>
+                                    <% continents.forEach(function (continent){
+                                        if (filteredContinents instanceof Array)
+                                            checked = filteredContinents.find(value => parseInt(value) === continent.id)
+                                        else if (filteredContinents)
+                                            checked = parseInt(filteredContinents) === continent.id
+                                        else checked = true
+                                    %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="continentsFilter_<%= continent.id %>"
+                                               name="continentsFilter"
+                                               data-children="<%= JSON.stringify(["countryFilter", "rangeFilter", "mountainFilter"]) %>"
+                                               value="<%= continent.id %>"
+                                        <% if(checked) { %> checked
+                                                <% } %>
+                                        >
+                                        <label class="form-check-label"
+                                               for="continentsFilter_<%= continent.id %>"><%= continent.name %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="countryFilter">Countries</label>
+                            <div class="checkbox-wrapper">
+                                <% let filteredCountries = query.countryFilter %>
+                                <% if(countries.length > 0) { %>
+                                    <% countries.forEach(function (country){
+                                        if (filteredCountries instanceof Array)
+                                            checked = filteredCountries.find(value => parseInt(value) === country.id)
+                                        else if (filteredCountries)
+                                            checked = parseInt(filteredCountries) === country.id
+                                        else checked = true
+                                    %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="countryFilter_<%= country.id %>" name="countryFilter"
+                                               data-continentsFilter="<%= country.continent %>"
+                                               value="<%= country.id %>" data-children="mountainFilter"
+                                               <% if(checked) { %>checked
+                                                <% } %>
+                                        >
+                                        <label class="form-check-label"
+                                               for="countryFilter_<%= country.id %>"><%= country.name %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="rangeFilter">Ranges</label>
+                            <div class="checkbox-wrapper">
+                                <% let filteredRanges = query.rangeFilter %>
+                                <% if(ranges.length > 0) { %>
+                                    <% ranges.forEach(function (range){
+                                        if (filteredRanges instanceof Array)
+                                            checked = filteredRanges.find(value => parseInt(value) === range.id)
+                                        else if (filteredRanges)
+                                            checked = parseInt(filteredRanges) === range.id
+                                        else checked = true %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="rangeFilter_<%= range.id %>" name="rangeFilter"
+                                               data-continentsFilter="<%= range.continents %>"
+                                               data-countryFilter="<%= range.countries %>"
+                                               value="<%= range.id %>" data-children="mountainFilter"
+                                        <% if(checked) { %> checked
+                                                <% } %>
+                                        >
+                                        <label class="form-check-label"
+                                               for="rangeFilter_<%= range.id %>"><%= range.name %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="form-group d-flex flex-column shadow-lg gap-1  mb-4 p-3 border-radius-reg">
+                            <label for="mountainFilter">Mountains</label>
+                            <div class="checkbox-wrapper">
+                                <% let filteredMountains = query.mountainFilter %>
+                                <% if(mountains.length > 0) { %>
+                                    <% mountains.forEach(function (mountain){
+                                        if (filteredMountains instanceof Array)
+                                            checked = filteredMountains.find(value => parseInt(value) === mountain.id)
+                                        else if (filteredMountains)
+                                            checked = parseInt(filteredMountains) === mountain.id
+                                        else checked = true %>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="mountainFilter_<%= mountain.id %>" name="mountainFilter"
+                                               data-rangeFilter="<%= mountain.range %>"
+                                               data-countryFilter="<%= mountain.country %>"
+                                               data-continentsFilter="<%= mountain.continent %>"
+                                               data-rangeFilter="<%= mountain.range %>"
+                                               value="<%= mountain.id %>"
+                                        <% if(checked) { %> checked<% } %>>
+                                        <label class="form-check-label"
+                                               for="mountainFilter_<%= mountain.id %>"><%= mountain.name %></label>
+                                    </div>
+                                    <% }) %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filter-actions d-flex gap-3 mb-2">
+                        <button type="button" class="btn btn-outline-dark btn-lg rounded-pill flex-grow-1">Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill flex-grow-1">Apply</button>
+                    </div>
+                </form>
+                <script>
+                    $(document).ready(function () {
+                        /* activate range sliders */
+                        $('.input-range').each(function () {
+                            let unit = $(this).attr('data-slider-unit');
+                            $(this).slider({
+                                formatter: function (value) {
+                                    if (value instanceof Array) {
+                                        value.forEach(function (item, i, arr) {
+                                            arr[i] = parseFloat(item) + unit;
+                                        })
+                                        return value;
+                                    }
+                                    return value + unit;
+                                },
+                                precision: 1
+                            }).on('slide', function (s) {
+                                let el = $('#' + s.target.id)
+                                let min = el.parent().find('.min-value')
+                                let max = el.parent().find('.max-value')
+                                min.text(s.value[0]);
+                                max.text(s.value[1]);
+                            });
+                        });
+
+                        /* when a parent filter change, update its children */
+                        $('[data-children]').change(function () {
+                            let parentName = this.name
+                            console.log(parentName, "--parentName")
+                            let parentValue = this.id
+                            let check = this.checked
+                            let children = $(this).data("children") /* we already know this holds children as array */
+                            if (children instanceof Array) {
+                                /* loop children to update - hide items without parent id */
+                                children.forEach((child) => {
+                                    console.log(child, '--child')
+                                    /* loop through each child - one is expected */
+                                    $("[name = " + child + "]").each(function () {
+                                        let parentId = (this.getAttribute('data-' + parentName)).split(",")
+                                        /* update child's checked property to be similar with its parent if the same id*/
+                                        let selEl = $(this)
+                                        if (parentId instanceof Array) {
+                                            console.log(parentId, '--parentId array')
+                                            parentId.forEach(function (par) {
+                                                console.log(parentName, '--parentName', parentName + "_" + parseInt(par))
+                                                if (parentValue === (parentName + "_" + parseInt(par))) {
+                                                    selEl.prop("checked", check)
+                                                }
+                                            })
+                                        } else if (parentValue === (parentName + "_" + parseInt(parentId))) {
+                                            console.log(parentName, '--parentName', parentName + "_" + parentId)
+                                            selEl.prop("checked", check)
+                                        }
+                                    })
+                                });
+                            } else {
+                                $("[name = " + children + "]").each(function () {
+                                    let parentId = this.getAttribute('data-' + parentName)
+                                    /* update child's checked property to be similar with its parent if the same id*/
+                                    console.log(parentName, '--parentName', parentName + "_" + parentId)
+                                    if (parentValue === parentName + "_" + parseInt(parentId)) {
+                                        $(this).prop("checked", check)
+                                    }
+                                })
+                            }
+                        })
+                    });
+                </script>
+            </div>
+        </div>
+    </div>
+</div>

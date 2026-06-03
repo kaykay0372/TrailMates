@@ -1,0 +1,57 @@
+<nav class="navbar navbar-expand-lg navbar-<%= back || 'light' %> px-lg-0 px-3 py-4 py-lg-3">
+    <!--    <a class="navbar-brand" href="#">TrailMates</a>-->
+    <% if (typeof backTo === 'undefined') { %>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    <% } else { %>
+        <a href="<%= backTo %>" class="text-dark"><span class="material-icons">arrow_back_ios</span></a>
+    <% } %>
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav p-4 fixed-top justify-content-lg-between">
+            <li class="nav-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="nav-title mb-0">TrailMates community</h5>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="material-icons text-dark">cancel</span>
+                    </button>
+                </div>
+            </li>
+            <li class="nav-item">
+                <ul class="d-flex list-group list-group-horizontal-lg mt-4 mt-lg-0">
+                    <li class="nav-item <% if(locals.page === 'home'){ %>active<% } %>">
+                        <a class="nav-link" href="/"><span class="nav-icon material-icons text-dark">home</span>Home</a>
+                    </li>
+                    <li class="nav-item disabled <% if(locals.page === 'hikes'){ %>active<% } %>">
+                        <a class="nav-link" href="/hikes"><span
+                                    class="nav-icon fs-5 fa-solid fa-route text-dark"></span>My
+                            hikes</a>
+                    </li>
+                    <li class="nav-item <% if(locals.page === 'terms'){ %>active<% } %>">
+                        <a class="nav-link" href="/legal/terms"><span
+                                    class="nav-icon material-icons text-dark">gavel</span>Terms
+                            & conditions</a>
+                    </li>
+                    <li class="nav-item <% if(locals.page === 'privacy'){ %>active<% } %>">
+                        <a class="nav-link" href="/legal/privacy"><span
+                                    class="nav-icon material-icons text-dark">lock_open</span>Privacy</a>
+                    </li>
+                    <% if (typeof user == 'undefined') { %>
+                        <li class="nav-item <% if(locals.page === 'register'){ %>active<% } %>">
+                            <a class="nav-link" href="/login"><span
+                                        class="nav-icon material-icons text-dark">login</span>Join us for free</a>
+                        </li>
+                    <% } else { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/logout"><span
+                                        class="nav-icon material-icons text-dark">logout</span>Logout</a>
+                        </li>
+                    <% } %>
+                </ul>
+            </li>
+        </ul>
+    </div>
+    <h4 class="d-lg-none d-grid flex-grow-1 text-center mb-0 nav-title"><%= (locals.title || 'TrailMates').toUpperCase() %></h4>
+</nav>

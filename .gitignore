@@ -1,0 +1,9 @@
+node_modules
+*.db
+*.sqlite*
+.vscode
+.idea
+dist
+*desktop.ini
+logs/*
+.env

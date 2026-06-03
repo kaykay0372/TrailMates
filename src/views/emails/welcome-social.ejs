@@ -1,0 +1,11 @@
+<%- include('./header.ejs') %>
+
+<div style="margin: 0 auto; max-width: 720px;
+padding: 30px 0;  font-family: Poppins,sans-serif!Important;">
+    <h3>Welcome to your TrailMates<%= user?.first_name ? ", " + user?.first_name : "" %>!</h3>
+    <p>We are determined to help people hike more, in groups of people with similar skills, safer every day.</p>
+    <p>Discover existing planned hikes or start planning your own.</p>
+    <p>Plan.Hike.Rate.Plan again...</p>
+</div>
+
+<%- include('./footer.ejs') %>

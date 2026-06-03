@@ -1,0 +1,67 @@
+<div class="search-section py-5 px-3 bg-primary">
+    <% if (locals.user) { %>
+        <div class="mt-0 mb-5">
+            <span>Happy hiking,</span>
+            <h5><%=user.first_name%></h5>
+        </div>
+    <% } %>
+    <h4>Discover</h4>
+    <div class="search-box">
+        <!-- todo: build the keyword search form submit action -->
+        <form method="post" action="/" id="searchFrm" class="default-form">
+            <div class="form-row align-items-center">
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <a href="#" id="searchFrmSubmit" class="d-flex"><span class="material-icons">search</span></a>
+                    </div>
+                    <script>
+                        $(document).ready(function () {
+                            $('#searchFrmSubmit').click(function () {
+                                $('#searchFrm').submit()
+                            })
+                        })
+                    </script>
+                    <input class="form-control form-control-lg s-<%= query.search %>" type="text"
+                    <% if (query.search) { %>
+                           value="<%= query.search %>"
+                            <% } %>
+                           placeholder="trails nearby" name="search" aria-label="search-form">
+                    <div class="input-group-append gap-2">
+                        <a href="#hikeFilters" data-bs-toggle="collapse" aria-controls="hikeFilters"
+                           aria-expanded="false"><span class="material-icons">tune</span></a>
+                        <a href="#" class="d-flex"><span class="fa-solid fa-reg fa-map-location-dot"></span></a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <%- include('../partials/hikes-filter',{ hikeLevels: hikeLevels }) %>
+</div>
+<div class="hikes-section bg-light text-dark container-fluid py-3 overflow-y-scroll mb-5">
+    <div class="d-flex flex-column gap-3 mb-3">
+        <% if(hikes.length > 0) { %>
+            <% hikes.forEach(function (hike, index){ %>
+                <a href="hikes/<%= hike.id %>" class="text-dark">
+                    <div class="hike-item w-100 shadow-sm mb-2 bg-white rounded border-radius-reg item-<%- index %>">
+                        <div class="d-flex flex-row justify-content-between ">
+                            <div class="hike-details d-flex flex-column col-9 px-3 py-2">
+                                <h6 class="mb-0"><%= hike.name %></h6>
+                                <div class="text-muted d-inline-block small mb-1 border-bottom pb-1">Start from <span
+                                            class="text-primary pl-1"><%= hike.startFrom %></span>
+                                    on <span class="text-primary pl-1"><%= moment(hike.start_date)
+                                                .format('D MMM, \'YY HH:mm') %> (<%= moment(hike.start_date)
+                                                .fromNow() %>)</span>
+                                </div>
+                                <%- include('../partials/hike-meta.ejs', {hike: hike}) %>
+                            </div>
+                            <div class="hike-image d-flex col-3 radius-right"
+                                 style="background-image: url('/images/<%= hike.image %>')"></div>
+                        </div>
+                    </div>
+                </a>
+            <% }) %>
+        <% } else { %>
+            <div class="p-2 hike-item">No hikes found</div>
+        <% } %>
+    </div>
+</div>

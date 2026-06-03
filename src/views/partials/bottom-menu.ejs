@@ -1,0 +1,20 @@
+<nav class="nav d-flex flex-nowrap flex-row flex-fill justify-content-between">
+    <a href="/" class="nav-link active">
+        <i class="material-icons nav__icon">search</i>
+    </a>
+    <a href="/hikes" class="nav-link">
+        <i class="fa-solid fa-route nav__icon"></i>
+    </a>
+    <a href="#" class="nav-link">
+        <i class="material-icons nav__icon">leaderboard</i>
+    </a>
+    <% if (typeof user == 'undefined') { %>
+        <a href="/login" class="nav-link">
+            <i class="material-icons nav__icon">login</i>
+        </a>
+    <% } else { %>
+        <a href="/me" class="nav-link">
+            <i class="material-icons nav__icon">person_outline</i>
+        </a>
+    <% } %>
+</nav>

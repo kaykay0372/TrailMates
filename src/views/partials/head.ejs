@@ -1,0 +1,25 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrailMates | <%- (locals.title || session.siteTitle).toUpperCase() %></title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
+
+<!--fonts-->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+<!--vendors styles-->
+<link href="/css/bootstrap.css" type="text/css" rel="stylesheet">
+<link href="/css/bootstrap-slider.css" type="text/css" rel="stylesheet">
+
+<!--custom styles-->
+<link rel="stylesheet" href="/css/variables.css" type="text/css">
+<link rel="stylesheet" href="/css/main.css" type="text/css">
+<link rel="stylesheet" href="/css/forms.css" type="text/css">
+<%-defineContent('headCss')%>
+
+<!--scripts-->
+<script src="/js/jquery.js"></script>
+<script src="/js/bootstrap-slider.js"></script>
+<script src="/js/bootstrap.bundle.js"></script>
+<%-defineContent('headJs')%>

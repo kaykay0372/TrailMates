@@ -1,0 +1,101 @@
+<div class="hike-body w-100 bg-light">
+    <div class="hike-section bg-light text-dark container-fluid mb-5">
+        <div class="row py-2">
+            <div class="col-12">
+                <div class="d-flex align-items-center radius-top overflow-hidden hike-banner">
+                    <img src="/images/<%= hike.image %>" class="img-fluid" alt="<%= hike.name %>">
+                </div>
+            </div>
+        </div>
+        <div class="row py-2">
+            <!-- hiking trail name -->
+            <div class="col-12 mb-2">
+                <h2 class="mb-0"><%= hike.name %></h2>
+            </div>
+            <!-- hiking meta info -->
+            <div class="hike-meta col-12 mb-2">
+                <!-- hike summary -->
+                <div class="d-flex flex-column border-bottom">
+                    <div class="text-muted d-inline-block small mb-0 pb-0">By
+                        <!-- todo replace href with user profile page -->
+                        <a href="#" class="text-dark"><span
+                                    class="text-primary pl-1"><%= hike.created_by?.name %></span></a>
+                    </div>
+                    <div class="text-muted d-inline-block small">Hike on
+                        <span class="text-primary pl-1"><%= moment(hike.start_date).format('D MMM, \'YY HH:mm') %> (<%= moment(hike.start_date).fromNow() %>)</span>
+                        <br>from: <span
+                                class="text-primary pl-1"><%= hike.start_location?.name %>, <%= hike.start_location?.mountain?.name %>, <%= hike.start_location?.mountain?.country?.name %></span>
+                    </div>
+                    <div class="text-muted d-inline-block small mb-0 pb-0">Level:
+                        <!-- todo replace href with user profile page -->
+                        <a href="#" class="text-dark"><span
+                                    class="text-primary pl-1"><%= hike.hiking_level %></span></a>
+                    </div>
+                    <div class="text-muted d-inline-block small mb-2 pb-0">Type:
+                        <!-- todo replace href with user profile page -->
+                        <a href="#" class="text-dark"><span
+                                    class="text-primary pl-1"><%= hike.trail_type?.name %></span></a>
+                    </div>
+                </div>
+                <%- include('../partials/hike-meta.ejs', {hike: hike}) %>
+                <!-- hike members -->
+                <div class="d-flex align-items-center hike-members-wrapper justify-content-between border-bottom pb-2">
+                    <div class="d-flex flex-column py-2">
+                        <h5>Members</h5>
+                        <div class="d-flex hike-members hike-members align-items-center">
+                            <% if(members && members.length > 0) { %>
+                                <% members.forEach(function (member){ %>
+                                    <% if (member.profile_picture) { %>
+                                        <div class="avatar-box d-flex rounded-circle justify-content-center align-items-center overflow-hidden">
+                                            <img src="<%= member.profile_picture %>"
+                                                 alt="<%= member.first_name %>" width="auto" height="50px"/>
+                                        </div>
+                                    <% } else { %>
+                                        <div class="avatar-box d-flex rounded-circle justify-content-center align-items-center overflow-hidden">
+                                            <img src="/images/generic_avatar.png"
+                                                 alt="<%= member.first_name %>" width="auto" height="50px"/>
+                                        </div>
+                                    <% } %>
+                                <% }) %>
+                            <% } else { %>
+                                <div class="badge badge-pill bg-warning text-dark">No members yet</div>
+                            <% } %>
+                        </div>
+                    </div>
+                    <div class="hike-actions d-flex flex-column align-items-center">
+                        <%
+                        let joined = hike.members.filter(member => member.user?.id === user?.id)
+                        console.log(joined, '---joined', hike.members, user?.id)
+                        %>
+                        <% if (!joined || joined.length === 0) { %>
+                            <h5>join</h5>
+                            <!-- only hikers with complete profiles can request to join a hike
+                            todo: route & logic to let user request a hike participation:
+                             if not authenticated, is invited to login/register first,
+                             then redirected to the participation request
+                             -->
+                            <a href="#" class="bg-danger btn-circle d-flex align-items-center justify-content-center">
+                                <span class="material-icons text-white">add</span> </a>
+                        <% } else { %>
+                            <span class="material-icons text-white bg-primary rounded-circle">check_circle</span>
+                            <small class="flex-wrap d-flex flex-column justify-content-center">
+                                <span class="text-center">status: <%= joined[0].status %></span>
+                                <span class="text-center"><%= moment(joined[0].updated_at).fromNow() %></span>
+                            </small>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- hiking itinerary -->
+            <div class="hike-body col-12 mb-2">
+                <h5 class="text-dark mt-2">Hiking path</h5>
+                <%- include('../partials/hike-itinerary.ejs', {itinerary: itinerary}) %>
+            </div>
+            <!-- description -->
+            <div class="hike-body col-12 mb-2 pb-4">
+                <h5 class="text-dark mt-2">About this trail</h5>
+                <div><%= hike.description %></div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,13 @@
+/* configure platform colors  */
+:root {
+    --primary: #06BEA8;
+    --bs-primary: #06BEA8;
+    --bs-primary-rgb: 6,190,168;
+    --success: #06BEA8;
+    --secondary: #FF3D00;
+    --warning: #ffc800;
+    --gray: #383838;
+    --muted-on-dark: #d3d7dcbf;
+    --bs-border-radius: 20px;
+
+}

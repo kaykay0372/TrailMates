@@ -1,0 +1,154 @@
+<div class="user-body w-100">
+    <div class="container-fluid mb-5">
+        <div class="row py-2">
+            <!-- todo: create model method to obtain pseudoname from first_name and last_name-->
+            <%
+            let hikingLevelIcons = {
+                "beginner": "child_friendly",
+                "intermediate": "directions_walk",
+                "expert": "directions_run"
+            }
+            %>
+            <div class="col-12">
+                <div class="d-flex align-items-center flex-column gap-3">
+                    <div class="user-title d-flex justify-content-center gap-2">
+                        <h2 class="mb-0"><%= user?.name %></h2>
+                    </div>
+                    <% if(user?.city) { %>
+                        <div class="user-location d-flex justify-content-center gap-2">
+                            <span class="mb-0"><%= user?.city?.name %>, <%= user?.city?.region?.country?.name %></span>
+                        </div>
+                    <% } %>
+                    <div class="user-meta d-flex justify-content-center gap-3">
+                        <!-- user email link -->
+                        <a class="<%= user?.email ? "text-white" : "text-muted" %>"
+                           href="<%= user?.email ? "mailto:" + user?.email : "#" %>"
+                           title="Email address" data-bs-toggle="tooltip">
+                            <span class="material-icons">send</span></a>
+                        <!-- user phone call link -->
+                        <a class="<%= user?.phone_number ? "text-white" : "text-muted" %>"
+                           href="<%= user?.phone_number ? "tel:" + user?.phone_number : "#" %>"
+                           title="Phone number" data-bs-toggle="tooltip"><span
+                                    class="material-icons">call</span></a>
+                        <!-- user hiking level -->
+                        <span class="text-white" title="Hiking level" data-bs-toggle="tooltip">
+                            <span class="material-icons"><%= hikingLevelIcons[user?.hiking_level] %></span></span>
+                        <!-- user completed hikes -->
+                        <a class="text-white position-relative" href="/hikes" title="Hiking activity"
+                           data-bs-toggle="tooltip">
+                            <!-- todo: variable with the number of completed hikes by this user -->
+                            <small class="completed-hikes-badge position-absolute d-flex align-content-center justify-content-center">3</small>
+                            <span class="fa-solid fa-route fs-5"></span></a>
+                        <!-- user completed hikes -->
+                        <a class="text-white" href="/me/set"><span class="material-icons">build</span></a>
+                    </div>
+                    <div class="avatar-box rounded-circle justify-content-center align-items-center overflow-hidden">
+                        <img src="/images/<%= user?.avatar %>" alt="<%= user?.name %>" width="auto"
+                             height="100px"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row py-5 bg-light text-dark">
+            <!-- user activity -->
+            <div class="col-12 mb-4">
+                <div class="d-flex justify-content-between align-content-center">
+                    <h6 class="mb-0">Completed Trails</h6>
+                    <a href="/hikes" class="text-dark">See all</a>
+                </div>
+                <div class="chart-box">
+                    <div class="d-grid">
+                        <small>Every step matters</small>
+                        <!-- todo: sum hikes to obtain number of km hiked per month, past 12 months - current month is last item-->
+                        <% hikedDistancesByMonth = [0, 0, 0, 0, 12, 24, 75, 112, 33, 109, 65, 43] %>
+                        <div id="completedHikesChart" data-yaxis="[<%= hikedDistancesByMonth %>]"
+                             data-chart-title="Hiked km in the last 12 months"
+                             class="apex-charts" dir="ltr"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- user recommendations -->
+            <div class="user-activity col-12 mb-4">
+                <div class="d-flex justify-content-between align-content-center">
+                    <h6 class="mb-0">Recommended Hiking Trails</h6>
+                    <a href="/" class="text-dark">See all</a>
+                </div>
+                <div class="row mt-2">
+                    <div class="d-flex flex-column gap-2">
+                        <% if(hikes.length > 0) { %>
+                            <% hikes.forEach(function (hike, index){ %>
+                                <a href="hikes/<%= hike.id %>" class="text-dark">
+                                    <div class="hike-item w-100 shadow-sm mb-2 bg-white rounded border-radius-reg item-<%- index %>">
+                                        <div class="d-flex flex-row justify-content-between ">
+                                            <div class="hike-details d-flex flex-column col-9 px-3 py-2">
+                                                <h6 class="mb-0"><%= hike.name %></h6>
+                                                <div class="text-muted d-inline-block small mb-1 border-bottom pb-1">
+                                                    Start from <span
+                                                            class="text-primary pl-1"><%= hike.start_from %></span>,
+                                                    on <span
+                                                            class="text-primary pl-1"><%= moment(hike.start_date).format('D MMM, \'YY HH:mm') %> (<%= moment(hike.start_date).fromNow() %>)</span>
+                                                </div>
+                                                <%- include('../partials/hike-meta.ejs', {hike: hike}) %>
+                                            </div>
+                                            <div class="hike-image d-flex col-3 radius-right"
+                                                 style="background-image: url('/images/<%= hike.image %>')"></div>
+                                        </div>
+                                    </div>
+                                </a>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="p-2 hike-item">No hikes found</div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- favorite ranges -->
+            <div class="user-favorites col-12 mb-4">
+                <div class="d-flex justify-content-between align-content-center">
+                    <h6 class="mb-0">Favorite Mountain Ranges</h6>
+                    <a href="/me/set" class="text-dark">Edit</a>
+                </div>
+                <div class="row mt-2">
+                    <div class="d-flex flex-column gap-2">
+                        <% if (user?.favorite_countries) { %>
+                            <ul class="list-unstyled fav-countries-list">
+                                <% user?.favorite_ranges?.forEach(function (range){ %>
+                                    <li class="fav-item">
+                                        <span class="text-dark"><%= range.name %></span>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+            <!-- favorite countries -->
+            <div class="user-favorites col-12 mb-4 pb-4">
+                <div class="d-flex justify-content-between align-content-center">
+                    <h6 class="mb-0">Favorite Countries</h6>
+                    <a href="/me/set" class="text-dark">Edit</a>
+                </div>
+                <div class="row mt-2">
+                    <div class="d-flex flex-column gap-2">
+                        <!-- considering there will be lots of countries, we will not loop through each, but only show selected as favorite -->
+                        <% if (user?.favorite_countries) { %>
+                            <ul class="list-unstyled fav-countries-list">
+                                <% user?.favorite_countries.forEach(function (country){ %>
+                                    <li class="fav-item">
+                                        <span class="text-dark"><%= country.name %></span>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<%- contentFor('footerJs') %>
+<!-- append apexcharts modules -->
+<script src="/js/apexcharts.min.js"></script>
+<script src="/js/render-charts.js"></script>

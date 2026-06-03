@@ -1,0 +1,100 @@
+<div class="container-fluid pt-3">
+    <h1><%= session.siteTitle %></h1>
+    <hr/>
+
+    <div class="d-flex justify-content-between mb-4">
+        <div class="d-flex gap-3">
+            <h5>TrailMates | Hike more often, with similarly skilled people.</h5>
+            <!--add new post using this green add link-->
+            <a href="/news/add/new" title="Add new post" data-toggle="tooltip"
+               class="btn btn-success d-flex align-items-center justify-content-center">
+                <span class="material-icons">add_circle</span>
+            </a>
+        </div>
+        <form method="GET" action="/" class="d-flex gap-1">
+            <input class="form-select" name="search" placeholder="search keyword"
+                   aria-label="Search by keyword" value="<% if (query.search) { %> <%= query.search %> <% } %>">
+            <select name="publishedFilter" class="form-select" aria-label="Article status">
+                <option value="<% if (!query.opened) { %> selected <% } %>">Filter by status</option>
+            </select>
+            <button type="submit" class="btn btn-secondary"><span class="material-icons">filter_list</span></button>
+        </form>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Created</th>
+                        <th scope="col">Hike</th>
+                        <th scope="col">Starts on</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <% if(hikes.length > 0) { %>
+                        <% hikes.forEach(function (hike, index){ %>
+                            <tr>
+                                <td><%= index %></td>
+                                <td><%= hike.created_at %></td>
+                                <td>
+                                    <div class="mx-1 d-grid">
+                                        <b><%= hike.name %></b>
+                                        <div class="d-flex gap-2 align-items-center mb-1">
+                                            <small class="text-muted d-flex align-items-center gap-1"><span
+                                                        class="material-icons">person</span> <%= hike.created_by %>
+                                            </small>
+                                            <small class="text-muted d-flex align-items-center gap-1"><span
+                                                        class="material-icons">visibility</span> <%= hike.distance %>
+                                            </small>
+                                            <small class="text-muted d-flex align-items-center gap-1"><span
+                                                        class="material-icons">time</span> <%= hike.avg_duration %>
+                                            </small>
+                                            <small class="text-muted d-flex align-items-center gap-1"><span
+                                                        class="material-icons">user</span> <%= hike.members %></small>
+                                        </div>
+                                        <% if(news.last_modified_at) { %>
+                                            <small class="text-muted d-flex align-items-center">Updated
+                                                on: <%= hike.last_modified_at %></small>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <%= hike.status %>
+                                    <form method="GET" action="/news/<%= hike.id %>/publish-toggle"
+                                          class="d-flex gap-1">
+                                        <select name="publishedFilter" class="form-select" aria-label="Article status">
+                                            <option value="<% if (!query.status.opened) { %> selected <% } %>">Opened
+                                            </option>
+                                            <option value="<% if (!query.status.started) { %> selected <% } %>">
+                                                Started
+                                            </option>
+                                            <option value="<% if (!query.status.completed) { %> selected <% } %>">
+                                                completed
+                                            </option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 btn-group btn-group-sm" role="group">
+                                        <a href="/news/<%= hike.id %>/show" class="btn btn-info">
+                                            <span class="material-icons">launch</span> </a>
+                                        <a href="/news/<%= hike.id %>/edit" class="btn btn-warning">
+                                            <span class="material-icons">edit</span> </a>
+                                        <a href="/news/<%= hike.id %>/delete" class="btn btn-danger">
+                                            <span class="material-icons">clear</span> </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="5">No hike trails found</td>
+                        </tr>
+                    <% } %>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
